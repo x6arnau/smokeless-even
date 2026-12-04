@@ -1,6 +1,6 @@
 # Smokeless
 
-**A cigarette tracker and quit companion for Even Realities Glasses glasses.**
+**A cigarette tracker and quit companion for Even Realities G2 glasses.**
 
 Smokeless lets you log cigarettes, monitor your smoking patterns, and track your progress toward quitting — all from your glasses. A quick tap on the frame records a smoke instantly, while the companion phone UI gives you rich stats, history, and settings.
 
@@ -28,7 +28,7 @@ Because it runs on G2 glasses, you can log a cigarette the moment you finish it 
 2. **Home** — The glasses HUD shows today's count and a live timer since your last cigarette. The phone WebView mirrors this with larger visuals and your longest cessation records.
 3. **Log a Smoke** — Tap the glasses frame once. The HUD briefly confirms the log, then returns to the timer. You can also log from the phone UI or add a past entry via History.
 4. **Menu** — Double-tap the frame to open the glasses menu, then scroll and click to switch between Home, Stats, and History views.
-5. **Stats & History** — Open these on the phone for detailed charts, calendar browsing, and data export.
+5. **Stats & History** — Open these on the phone for detailed charts and calendar browsing. Data export (JSON) is in Settings on the phone.
 
 ## Tech Stack
 
@@ -58,9 +58,30 @@ npm run dev
 # Generate a QR code to scan with the Even App
 npm run qr
 
+# Or open it in the Even Hub simulator (native desktop window; needs `npm run dev` running)
+npm run emulator
+
 # Package for distribution
 npm run pack
 ```
+
+### Google sync backend (only needed for Google mode)
+
+Local mode works with just `npm run dev`. Google mode also needs the Firebase backend and the external linker page.
+
+```bash
+# Linker page (pairing-code sign-in), served at http://localhost:4174
+npm run dev:link-site
+npm run build:link-site   # outputs link-dist/; set VITE_LINK_SITE_URL in .env to where it is hosted
+
+# Firebase backend (requires the Firebase CLI, `npm i -g firebase-tools`, and access to the project)
+npm run build:functions
+npm run deploy:functions  # Cloud Functions -> project smokeless-eu
+npm run deploy:rules      # Firestore rules
+npm run deploy:firebase   # both of the above
+```
+
+The linker page is deployed to GitHub Pages by `.github/workflows/deploy-link-site.yml`: pushes to `master` deploy production, pushes to `develop` deploy staging.
 
 ## Why Smokeless?
 
@@ -68,4 +89,4 @@ Most habit trackers live on your phone, which means friction, distraction, and f
 
 ---
 
-_Built for the Even Realities Glasses platform._
+_Built for the Even Realities G2 platform._
